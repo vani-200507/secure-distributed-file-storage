@@ -1,0 +1,31 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: secure-gateway
+    ports:
+      - "50051:50051"
+    depends_on:
+      - primary
+      - backup
+
+  primary:
+    build:
+      context: .
+      dockerfile: Dockerfile.primary
+    container_name: secure-primary
+    ports:
+      - "50052:50052"
+    volumes:
+      - ./storage-primary/files:/app/storage-primary/files
+
+  backup:
+    build:
+      context: .
+      dockerfile: Dockerfile.backup
+    container_name: secure-backup
+    ports:
+      - "50053:50053"
+    volumes:
+      - ./storage-backup/files:/app/storage-backup/files

@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package filestorage;
+
+service FileStorage {
+    rpc Upload(UploadRequest) returns (UploadResponse);
+    rpc Download(DownloadRequest) returns (DownloadResponse);
+    rpc List(ListRequest) returns (ListResponse);
+    rpc Delete(DeleteRequest) returns (DeleteResponse);
+}
+
+message UploadRequest {
+    string filename = 1;
+    bytes content = 2;
+    string username = 3;
+    string security_label = 4;
+}
+
+message UploadResponse {
+    bool success = 1;
+    string message = 2;
+    string sha256 = 3;
+}
+
+message DownloadRequest {
+    string filename = 1;
+    string username = 2;
+}
+
+message DownloadResponse {
+    bool success = 1;
+    string message = 2;
+    bytes content = 3;
+    string sha256 = 4;
+}
+
+message ListRequest {
+    string username = 1;
+}
+
+message ListResponse {
+    repeated string filenames = 1;
+}
+
+message DeleteRequest {
+    string filename = 1;
+    string username = 2;
+}
+
+message DeleteResponse {
+    bool success = 1;
+    string message = 2;
+}

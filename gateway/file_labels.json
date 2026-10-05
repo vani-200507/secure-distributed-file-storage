@@ -1,0 +1,4 @@
+{
+    "test.txt": "Public",
+    "secret-test.txt": "Secret"
+}
