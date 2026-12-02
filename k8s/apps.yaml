@@ -1,0 +1,223 @@
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gateway-sa
+  namespace: secure-storage
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: primary-sa
+  namespace: secure-storage
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-sa
+  namespace: secure-storage
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: secure-storage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      serviceAccountName: gateway-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gateway
+          image: secure-gateway:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 50051
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tls
+              mountPath: /app/certs
+              readOnly: true
+      volumes:
+        - name: tls
+          secret:
+            secretName: gateway-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: secure-storage
+spec:
+  selector:
+    app: gateway
+  ports:
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: primary
+  namespace: secure-storage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: primary
+  template:
+    metadata:
+      labels:
+        app: primary
+    spec:
+      serviceAccountName: primary-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: primary
+          image: secure-primary:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 50052
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tls
+              mountPath: /app/certs
+              readOnly: true
+            - name: data
+              mountPath: /app/storage-primary/files
+      volumes:
+        - name: tls
+          secret:
+            secretName: primary-tls
+        - name: data
+          persistentVolumeClaim:
+            claimName: primary-storage
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: primary
+  namespace: secure-storage
+spec:
+  selector:
+    app: primary
+  ports:
+    - name: grpc
+      port: 50052
+      targetPort: 50052
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backup
+  namespace: secure-storage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backup
+  template:
+    metadata:
+      labels:
+        app: backup
+    spec:
+      serviceAccountName: backup-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backup
+          image: secure-backup:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 50053
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tls
+              mountPath: /app/certs
+              readOnly: true
+            - name: data
+              mountPath: /app/storage-backup/files
+      volumes:
+        - name: tls
+          secret:
+            secretName: backup-tls
+        - name: data
+          persistentVolumeClaim:
+            claimName: backup-storage
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backup
+  namespace: secure-storage
+spec:
+  selector:
+    app: backup
+  ports:
+    - name: grpc
+      port: 50053
+      targetPort: 50053
+  type: ClusterIP

@@ -223,4 +223,41 @@ File seperti `ca.key`, `client.key`, dan `server.key` dikecualikan melalui `.git
 
 
 `ca.key` merupakan private key CA dan tidak boleh dibagikan.
+## Kubernetes Deployment
 
+Sistem juga mendukung deployment menggunakan Kubernetes melalui Minikube.
+
+### Kubernetes Components
+
+Manifest Kubernetes tersedia di folder `k8s/`:
+
+- namespace.yaml: konfigurasi namespace.
+- storage.yaml: PersistentVolumeClaim untuk penyimpanan.
+- apps.yaml: Deployment, Service, dan ServiceAccount.
+- rbac.yaml: Role dan RoleBinding.
+- network-policy.yaml: pembatasan komunikasi antar-pod.
+- ingress.yaml: konfigurasi akses Gateway melalui Ingress.
+
+### Security Controls
+
+Implementasi Kubernetes menerapkan:
+
+- ServiceAccount terpisah untuk setiap komponen.
+- RBAC dengan prinsip least privilege.
+- NetworkPolicy untuk membatasi komunikasi jaringan.
+- Container berjalan menggunakan non-root user.
+- Privilege escalation dinonaktifkan.
+- Resource requests dan limits.
+- TLS credentials disimpan menggunakan Kubernetes Secrets.
+
+### Deployment Commands
+
+Jalankan dari direktori proyek:
+
+```bash
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/storage.yaml
+kubectl apply -f k8s/apps.yaml
+kubectl apply -f k8s/rbac.yaml
+kubectl apply -f k8s/network-policy.yaml
+kubectl apply -f k8s/ingress.yaml

@@ -11,7 +11,6 @@ import file_storage_pb2_grpc
 
 GATEWAY_ADDRESS = "localhost:50051"
 
-
 def connect_to_gateway():
     # =========================
     # LOAD SERTIFIKAT CA
@@ -138,9 +137,13 @@ def download_file(stub):
 
 
 def list_files(stub):
+    username = input("Username: ")
+
     try:
         response = stub.List(
-            file_storage_pb2.ListRequest()
+            file_storage_pb2.ListRequest(
+                username=username
+            )
         )
 
         print()
@@ -156,7 +159,6 @@ def list_files(stub):
         print()
         print("gRPC Error:", e.code())
         print("Detail:", e.details())
-
 
 def delete_file(stub):
     filename = input("Masukkan nama file yang akan dihapus: ")

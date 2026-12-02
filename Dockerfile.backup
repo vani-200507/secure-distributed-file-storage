@@ -1,3 +1,4 @@
+
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -7,13 +8,16 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY proto ./proto
 COPY storage-backup ./storage-backup
-COPY certs/ca.crt ./certs/ca.crt
-COPY certs/client.crt ./certs/client.crt
-COPY certs/client.key ./certs/client.key
-COPY certs/server.crt ./certs/server.crt
-COPY certs/server.key ./certs/server.key
+
+RUN groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid 10001 \
+       --no-create-home --shell /usr/sbin/nologin app \
+    && mkdir -p /app/certs /app/storage-backup/files \
+    && chown -R 10001:10001 /app
 
 ENV PYTHONPATH=/app/proto
+
+USER 10001:10001
 
 EXPOSE 50053
 

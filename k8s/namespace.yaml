@@ -1,0 +1,7 @@
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: secure-storage
+  labels:
+    app: secure-storage

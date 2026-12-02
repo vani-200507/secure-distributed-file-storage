@@ -18,3 +18,7 @@ storage-backup/*.backup
 
 secret-test.txt
 test-*.txt
+k8s-test.txt
+secret-k8s-test.txt
+
+.venv-wsl/
